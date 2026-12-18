@@ -1,0 +1,34 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+    <modelVersion>4.0.0</modelVersion>          <!-- pom format version, always 4.0.0 -->
+
+    <!-- the project's identity: who, what, which version -->
+    <groupId>com.bara</groupId>
+    <artifactId>peer-tutoring</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>war</packaging>                   <!-- build a web archive, not a jar -->
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>   <!-- compile for Java 21 -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>                               <!-- all Jakarta EE 11 APIs -->
+            <groupId>jakarta.platform</groupId>
+            <artifactId>jakarta.jakartaee-api</artifactId>
+            <version>11.0.0</version>
+            <scope>provided</scope>                  <!-- the server supplies it at runtime -->
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>peer-tutoring</finalName>       <!-- WAR is named peer-tutoring.war -->
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <version>3.5.1</version>
+            </plugin>
+        </plugins>
+    </build>
+</project>
