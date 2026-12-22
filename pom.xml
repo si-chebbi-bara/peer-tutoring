@@ -19,6 +19,14 @@
             <version>11.0.0</version>
             <scope>provided</scope>                  <!-- the server supplies it at runtime -->
         </dependency>
+
+        <!-- Ch1 §1.3 p.4: Maven dependency management -->
+        <!-- Not in course: BCrypt password hashing. No scope = "compile" = packed inside the WAR -->
+        <dependency>
+            <groupId>org.mindrot</groupId>
+            <artifactId>jbcrypt</artifactId>
+            <version>0.4</version>
+        </dependency>
     </dependencies>
 
     <build>

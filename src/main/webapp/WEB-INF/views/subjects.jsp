@@ -14,6 +14,12 @@
 </head>
 <body>
 <h2>Subjects</h2>
+<c:if test="${not empty sessionScope.userId}">
+    <p>Logged in as <c:out value="${sessionScope.fullName}"/> (<c:out value="${sessionScope.role}"/>)</p>
+    <form method="post" action="${pageContext.request.contextPath}/logout">
+        <button type="submit">Log out</button>
+    </form>
+</c:if>
 <ul>
     <c:forEach var="subject" items="${subjects}">
         <li><c:out value="${subject.name}"/></li>
