@@ -5,6 +5,8 @@ import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.util.List;
+import java.time.DayOfWeek;
+import jakarta.persistence.TypedQuery;
 
 @Stateless
 public class TutorProfileRepository {
@@ -35,5 +37,20 @@ public class TutorProfileRepository {
 
     public TutorProfile findById(Long id) {
         return em.find(TutorProfile.class, id);
+    }
+    public List<TutorProfile> searchApproved(Long subjectId, DayOfWeek day) {
+        String jpql = "SELECT DISTINCT t FROM TutorProfile t JOIN FETCH t.user JOIN t.subjects s "
+                + "WHERE t.approved = true AND s.id = :subjectId";
+        if (day != null) {
+            jpql += " AND EXISTS (SELECT a FROM Availability a WHERE a.tutorProfile = t AND a.dayOfWeek = :day)";
+        }
+        jpql += " ORDER BY t.hourlyRate";
+
+        TypedQuery<TutorProfile> query = em.createQuery(jpql, TutorProfile.class)
+                .setParameter("subjectId", subjectId);
+        if (day != null) {
+            query.setParameter("day", day);
+        }
+        return query.getResultList();
     }
 }
