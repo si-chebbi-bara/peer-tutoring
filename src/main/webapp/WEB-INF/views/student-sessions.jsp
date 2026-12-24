@@ -14,6 +14,9 @@
 <c:if test="${param.done == '1'}">
     <p style="color: green;">Done.</p>
 </c:if>
+<c:if test="${not empty param.reviewed}">
+    <p style="color: green;">Review saved.</p>
+</c:if>
 <c:if test="${not empty param.error}">
     <p style="color: red;"><c:out value="${param.error}"/></p>
 </c:if>
@@ -49,6 +52,22 @@
                                 <input type="hidden" name="action" value="cancel">
                                 <button type="submit">Cancel</button>
                             </form>
+                        </c:if>
+                        <c:if test="${s.status == 'COMPLETED'}">
+                            <c:set var="reviewed" value="false"/>
+                            <c:forEach var="rid" items="${reviewedIds}">
+                                <c:if test="${rid == s.id}">
+                                    <c:set var="reviewed" value="true"/>
+                                </c:if>
+                            </c:forEach>
+                            <c:choose>
+                                <c:when test="${reviewed}">
+                                    Reviewed
+                                </c:when>
+                                <c:otherwise>
+                                    <a href="${pageContext.request.contextPath}/student/review?sessionId=${s.id}">Leave a review</a>
+                                </c:otherwise>
+                            </c:choose>
                         </c:if>
                     </td>
                 </tr>

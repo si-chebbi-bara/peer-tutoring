@@ -2,12 +2,15 @@ package com.bara.peertutoring.repository;
 
 import com.bara.peertutoring.entity.SessionStatus;
 import com.bara.peertutoring.entity.TutoringSession;
+import com.bara.peertutoring.service.ValidationException;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import jakarta.persistence.OptimisticLockException;
+
 
 @Stateless
 public class SessionRepository {
@@ -55,6 +58,10 @@ public class SessionRepository {
                 .getSingleResult();
     }
     public void flush() {
-        em.flush();
+        try {
+            em.flush();
+        } catch (OptimisticLockException e) {
+            throw new ValidationException("Someone else just changed this session. Reload and try again.");
+        }
     }
 }
