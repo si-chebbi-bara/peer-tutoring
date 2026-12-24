@@ -37,9 +37,9 @@ public class AuthFilter implements Filter {
             return;
         }
 
-        if (wrongRole(path, "/admin/", Role.ADMIN, role)
-                || wrongRole(path, "/tutor/", Role.TUTOR, role)
-                || wrongRole(path, "/student/", Role.STUDENT, role)) {
+        if (wrongRole(path, "/admin", Role.ADMIN, role)
+                || wrongRole(path, "/tutor", Role.TUTOR, role)
+                || wrongRole(path, "/student", Role.STUDENT, role)) {
             resp.sendError(HttpServletResponse.SC_FORBIDDEN);
             return;
         }
@@ -48,6 +48,7 @@ public class AuthFilter implements Filter {
     }
 
     private boolean wrongRole(String path, String prefix, Role needed, Role actual) {
-        return path.startsWith(prefix) && actual != needed;
+        boolean inArea = path.equals(prefix) || path.startsWith(prefix + "/");
+        return inArea && actual != needed;
     }
 }
