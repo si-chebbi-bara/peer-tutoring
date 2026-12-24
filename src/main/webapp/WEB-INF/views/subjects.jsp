@@ -17,6 +17,7 @@
 <c:if test="${not empty sessionScope.userId}">
     <p>Logged in as <c:out value="${sessionScope.fullName}"/> (<c:out value="${sessionScope.role}"/>)</p>
     <form method="post" action="${pageContext.request.contextPath}/logout">
+        <input type="hidden" name="_csrf" value="<c:out value='${sessionScope.csrfToken}'/>">
         <button type="submit">Log out</button>
     </form>
 </c:if>

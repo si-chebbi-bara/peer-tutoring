@@ -13,6 +13,7 @@
 </c:if>
 
 <form method="post" action="${pageContext.request.contextPath}/register">
+    <input type="hidden" name="_csrf" value="<c:out value='${sessionScope.csrfToken}'/>">
     <p>
         <label for="fullName">Full name</label><br>
         <input type="text" id="fullName" name="fullName" required

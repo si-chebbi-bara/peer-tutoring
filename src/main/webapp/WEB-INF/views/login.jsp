@@ -17,6 +17,8 @@
 </c:if>
 
 <form method="post" action="${pageContext.request.contextPath}/login">
+    <input type="hidden" name="_csrf" value="<c:out value='${sessionScope.csrfToken}'/>">
+
     <p>
         <label for="email">Email</label><br>
         <input type="email" id="email" name="email" required
