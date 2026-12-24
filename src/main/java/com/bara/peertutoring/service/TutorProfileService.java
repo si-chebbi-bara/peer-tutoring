@@ -13,6 +13,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.List;
 
 @Stateless
 public class TutorProfileService {
@@ -87,5 +88,20 @@ public class TutorProfileService {
             subjects.add(subject);
         }
         return subjects;
+    }
+    public List<TutorProfile> listPending() {
+        return tutorProfileRepository.findPending();
+    }
+
+    public void approve(Long adminId, Long profileId) {
+        User admin = userRepository.findById(adminId);
+        if (admin == null || admin.getRole() != Role.ADMIN) {
+            throw new ValidationException("Only an admin can approve tutors.");
+        }
+        TutorProfile profile = (profileId == null) ? null : tutorProfileRepository.findById(profileId);
+        if (profile == null) {
+            throw new ValidationException("Tutor profile not found.");
+        }
+        profile.setApproved(true);
     }
 }
