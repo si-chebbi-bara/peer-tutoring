@@ -14,6 +14,7 @@ import java.math.RoundingMode;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.List;
+import java.time.DayOfWeek;
 
 @Stateless
 public class TutorProfileService {
@@ -103,5 +104,26 @@ public class TutorProfileService {
             throw new ValidationException("Tutor profile not found.");
         }
         profile.setApproved(true);
+    }
+    public List<TutorProfile> search(String subjectIdText, String dayText) {
+        Long subjectId;
+        try {
+            subjectId = Long.valueOf(subjectIdText);
+        } catch (NumberFormatException e) {
+            throw new ValidationException("Choose a subject.");
+        }
+        if (subjectRepository.findById(subjectId) == null) {
+            throw new ValidationException("Unknown subject.");
+        }
+
+        DayOfWeek day = null;
+        if (dayText != null && !dayText.isBlank()) {
+            try {
+                day = DayOfWeek.valueOf(dayText);
+            } catch (IllegalArgumentException e) {
+                throw new ValidationException("Choose a valid day.");
+            }
+        }
+        return tutorProfileRepository.searchApproved(subjectId, day);
     }
 }
