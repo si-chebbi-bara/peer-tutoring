@@ -46,12 +46,14 @@
                     <th>Name</th>
                     <th>Rate per hour</th>
                     <th>Bio</th>
+                    <th></th>
                 </tr>
                 <c:forEach var="t" items="${results}">
                     <tr>
                         <td><c:out value="${t.user.fullName}"/></td>
                         <td><c:out value="${t.hourlyRate}"/></td>
                         <td><c:out value="${t.bio}"/></td>
+                        <td><a href="${pageContext.request.contextPath}/student/request?tutorId=${t.id}">Request</a></td>
                     </tr>
                 </c:forEach>
             </table>
