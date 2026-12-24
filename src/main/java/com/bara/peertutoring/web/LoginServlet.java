@@ -39,6 +39,6 @@ public class LoginServlet extends HttpServlet {
         session.setAttribute("userId", user.getId());
         session.setAttribute("role", user.getRole());
         session.setAttribute("fullName", user.getFullName());
-        resp.sendRedirect(req.getContextPath() + "/subjects");
+        resp.sendRedirect(req.getContextPath() + "/dashboard");
     }
 }
