@@ -53,4 +53,14 @@ public class TutorProfileRepository {
         }
         return query.getResultList();
     }
+    public TutorProfile findApprovedWithSubjects(Long id) {
+        return em.createQuery(
+                        "SELECT t FROM TutorProfile t JOIN FETCH t.user LEFT JOIN FETCH t.subjects "
+                                + "WHERE t.id = :id AND t.approved = true",
+                        TutorProfile.class)
+                .setParameter("id", id)
+                .getResultStream()
+                .findFirst()
+                .orElse(null);
+    }
 }
