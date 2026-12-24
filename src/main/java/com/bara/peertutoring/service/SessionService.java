@@ -14,7 +14,6 @@ import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import com.bara.peertutoring.entity.SessionStatus;
-import jakarta.persistence.OptimisticLockException;
 
 @Stateless
 public class SessionService {
@@ -144,10 +143,6 @@ public class SessionService {
         }
 
         session.setStatus(next);
-        try {
-            sessionRepository.flush();
-        } catch (OptimisticLockException e) {
-            throw new ValidationException("Someone else just changed this session. Reload and try again.");
-        }
+        sessionRepository.flush();
     }
 }
