@@ -1,4 +1,11 @@
 package com.bara.peertutoring.dto;
 
-public record StatusRequest(String action) {
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+
+public record StatusRequest(
+        @NotBlank(message = "Choose an action.")
+        @Pattern(regexp = "accept|decline|complete|cancel",
+                message = "Action must be accept, decline, complete or cancel.")
+        String action) {
 }

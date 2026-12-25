@@ -7,7 +7,7 @@ import com.bara.peertutoring.dto.SessionRequest;
 import com.bara.peertutoring.dto.StatusRequest;
 import com.bara.peertutoring.service.ReviewService;
 import com.bara.peertutoring.service.SessionService;
-import com.bara.peertutoring.service.ValidationException;
+import com.bara.peertutoring.service.InputChecker;
 import jakarta.inject.Inject;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.Consumes;
@@ -31,14 +31,15 @@ public class SessionResource {
     @Inject
     private ReviewService reviewService;
 
+    @Inject
+    private InputChecker inputChecker;
+
     @Context
     private HttpServletRequest request;
 
     @POST
     public Response create(SessionRequest body) {
-        if (body == null) {
-            throw new ValidationException("Request body is required.");
-        }
+        inputChecker.check(body);
         SessionDto created = sessionService.requestForApi(userId(), body.tutorId(),
                 String.valueOf(body.subjectId()), body.date(), body.start(), body.end());
         return Response.status(201).entity(created).build();
@@ -47,18 +48,14 @@ public class SessionResource {
     @PATCH
     @Path("/{id}/status")
     public SessionDto changeStatus(@PathParam("id") Long id, StatusRequest body) {
-        if (body == null) {
-            throw new ValidationException("Request body is required.");
-        }
+        inputChecker.check(body);
         return sessionService.changeStatusForApi(userId(), id, body.action());
     }
 
     @POST
     @Path("/{id}/review")
     public Response review(@PathParam("id") Long id, ReviewRequest body) {
-        if (body == null) {
-            throw new ValidationException("Request body is required.");
-        }
+        inputChecker.check(body);
         ReviewDto created = reviewService.createForApi(userId(), id,
                 String.valueOf(body.rating()), body.comment());
         return Response.status(201).entity(created).build();

@@ -1,4 +1,10 @@
 package com.bara.peertutoring.dto;
 
-public record ErrorDto(String message) {
+import java.util.Map;
+
+public record ErrorDto(String message, Map<String, String> errors) {
+
+    public ErrorDto(String message) {
+        this(message, null);
+    }
 }
