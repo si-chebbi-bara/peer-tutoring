@@ -10,7 +10,26 @@
     <properties>
         <maven.compiler.release>21</maven.compiler.release>   <!-- compile for Java 21 -->
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- R9: database settings per environment. Default = development (H2). -->
+        <!-- These values are copied into META-INF/persistence.xml at build time (resource filtering). -->
+        <db.datasource>java:jboss/datasources/ExampleDS</db.datasource>
+        <db.schema>create-drop</db.schema>
+        <db.showSql>true</db.showSql>
     </properties>
+
+    <profiles>
+        <!-- Production: PostgreSQL. Build with:  mvn clean package -Pprod -->
+        <!-- The datasource (URL, user, password) lives in WildFly's configuration, never in this repo. -->
+        <profile>
+            <id>prod</id>
+            <properties>
+                <db.datasource>java:jboss/datasources/PeerTutoringDS</db.datasource>
+                <db.schema>validate</db.schema>
+                <db.showSql>false</db.showSql>
+            </properties>
+        </profile>
+    </profiles>
 
     <dependencies>
         <dependency>                               <!-- all Jakarta EE 11 APIs -->
@@ -31,6 +50,23 @@
 
     <build>
         <finalName>peer-tutoring</finalName>       <!-- WAR is named peer-tutoring.war -->
+        <resources>
+            <!-- Replace ${db.*} only in persistence.xml; copy everything else unchanged -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>META-INF/persistence.xml</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <excludes>
+                    <exclude>META-INF/persistence.xml</exclude>
+                </excludes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

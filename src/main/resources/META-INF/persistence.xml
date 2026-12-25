@@ -1,12 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  One persistence unit for both environments (R9).
+  The ${db.*} values come from pom.xml at build time:
+    mvn clean package         -> development: H2 (ExampleDS), schema create-drop + import.sql
+    mvn clean package -Pprod  -> production: PostgreSQL (PeerTutoringDS), schema validate (never update)
+-->
 <persistence xmlns="https://jakarta.ee/xml/ns/persistence"
              version="3.2">
     <persistence-unit name="peerTutoringPU" transaction-type="JTA">
-        <jta-data-source>java:jboss/datasources/ExampleDS</jta-data-source>
+        <jta-data-source>${db.datasource}</jta-data-source>
         <exclude-unlisted-classes>false</exclude-unlisted-classes>
         <properties>
-            <property name="hibernate.hbm2ddl.auto" value="create-drop"/>
-            <property name="hibernate.show_sql" value="true"/>
+            <property name="hibernate.hbm2ddl.auto" value="${db.schema}"/>
+            <property name="hibernate.show_sql" value="${db.showSql}"/>
         </properties>
     </persistence-unit>
 </persistence>

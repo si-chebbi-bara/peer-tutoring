@@ -1,0 +1,15 @@
+# WildFly CLI script: add the PostgreSQL driver and the PeerTutoringDS datasource.
+# Run with WildFly STARTED:
+#   Windows: bin\jboss-cli.bat --connect --file=<path-to-repo>\docs\wildfly-postgres.cli
+#   Linux:   bin/jboss-cli.sh  --connect --file=<path-to-repo>/docs/wildfly-postgres.cli
+# Before: set the full path of the downloaded driver jar on the "module add" line.
+# The user name and password are NOT written here: WildFly reads them from the
+# environment variables DB_USER and DB_PASSWORD when it starts (R9).
+
+module add --name=org.postgresql --resources=C:/DevTools/postgresql-42.7.5.jar --dependencies=jakarta.transaction.api
+
+/subsystem=datasources/jdbc-driver=postgresql:add(driver-name=postgresql,driver-module-name=org.postgresql,driver-class-name=org.postgresql.Driver)
+
+data-source add --name=PeerTutoringDS --jndi-name=java:jboss/datasources/PeerTutoringDS --driver-name=postgresql --connection-url=jdbc:postgresql://localhost:5432/peertutor --user-name=${env.DB_USER} --password=${env.DB_PASSWORD} --validate-on-match=true --background-validation=false
+
+/subsystem=datasources/data-source=PeerTutoringDS:test-connection-in-pool
