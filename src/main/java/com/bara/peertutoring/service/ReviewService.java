@@ -4,7 +4,6 @@ import com.bara.peertutoring.entity.Review;
 import com.bara.peertutoring.entity.SessionStatus;
 import com.bara.peertutoring.entity.TutoringSession;
 import com.bara.peertutoring.repository.ReviewRepository;
-import com.bara.peertutoring.repository.SessionRepository;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
 import java.util.List;
@@ -16,12 +15,12 @@ public class ReviewService {
     private ReviewRepository reviewRepository;
 
     @Inject
-    private SessionRepository sessionRepository;
+    private SessionService sessionService;
 
     public TutoringSession sessionToReview(Long studentId, Long sessionId) {
-        TutoringSession session = sessionId == null ? null : sessionRepository.findById(sessionId);
-        if (session == null || !session.getStudent().getId().equals(studentId)) {
-            throw new ValidationException("Session not found.");
+        TutoringSession session = sessionService.assertParticipant(sessionId, studentId);
+        if (!session.getStudent().getId().equals(studentId)) {
+            throw new ValidationException("Only the student can review this session.");
         }
         if (session.getStatus() != SessionStatus.COMPLETED) {
             throw new ValidationException("You can only review a completed session.");

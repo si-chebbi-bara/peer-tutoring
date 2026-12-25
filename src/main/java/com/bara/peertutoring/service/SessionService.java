@@ -116,16 +116,22 @@ public class SessionService {
         return sessionRepository.findForTutorUser(tutorUserId);
     }
 
-    public void changeStatus(Long userId, Long sessionId, String action) {
+    public TutoringSession assertParticipant(Long sessionId, Long userId) {
         TutoringSession session = (sessionId == null) ? null : sessionRepository.findById(sessionId);
-        if (session == null) {
-            throw new ValidationException("Session not found.");
+        if (session == null || userId == null) {
+            throw new NotFoundException("Session not found.");
         }
         boolean isStudent = session.getStudent().getId().equals(userId);
         boolean isTutor = session.getTutor().getUser().getId().equals(userId);
         if (!isStudent && !isTutor) {
-            throw new ValidationException("Session not found.");
+            throw new NotFoundException("Session not found.");
         }
+        return session;
+    }
+
+    public void changeStatus(Long userId, Long sessionId, String action) {
+        TutoringSession session = assertParticipant(sessionId, userId);
+        boolean isTutor = session.getTutor().getUser().getId().equals(userId);
 
         SessionStatus current = session.getStatus();
         SessionStatus next;
