@@ -1,0 +1,44 @@
+<%-- Shared top bar, included in every page with the include directive (Ch2 JSP). --%>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="here" value="${requestScope['jakarta.servlet.forward.servlet_path']}"/>
+<header class="topbar">
+    <a class="brand" href="${ctx}/dashboard">Peer<span>Tutor</span></a>
+    <nav class="nav">
+        <c:choose>
+            <c:when test="${sessionScope.role == 'STUDENT'}">
+                <a href="${ctx}/dashboard" class="${here == '/dashboard' ? 'active' : ''}">Dashboard</a>
+                <a href="${ctx}/student/search" class="${here == '/student/search' ? 'active' : ''}">Find a tutor</a>
+                <a href="${ctx}/student/sessions" class="${here == '/student/sessions' ? 'active' : ''}">My sessions</a>
+            </c:when>
+            <c:when test="${sessionScope.role == 'TUTOR'}">
+                <a href="${ctx}/dashboard" class="${here == '/dashboard' ? 'active' : ''}">Dashboard</a>
+                <a href="${ctx}/tutor/profile" class="${here == '/tutor/profile' ? 'active' : ''}">Profile</a>
+                <a href="${ctx}/tutor/availability" class="${here == '/tutor/availability' ? 'active' : ''}">Availability</a>
+                <a href="${ctx}/tutor/sessions" class="${here == '/tutor/sessions' ? 'active' : ''}">Sessions</a>
+            </c:when>
+            <c:when test="${sessionScope.role == 'ADMIN'}">
+                <a href="${ctx}/dashboard" class="${here == '/dashboard' ? 'active' : ''}">Dashboard</a>
+                <a href="${ctx}/admin/tutors" class="${here == '/admin/tutors' ? 'active' : ''}">Approve tutors</a>
+            </c:when>
+        </c:choose>
+        <c:if test="${not empty sessionScope.role}">
+            <a href="${ctx}/subjects" class="${here == '/subjects' ? 'active' : ''}">Subjects</a>
+        </c:if>
+    </nav>
+    <div class="user">
+        <c:choose>
+            <c:when test="${not empty sessionScope.role}">
+                <span class="user-name"><c:out value="${sessionScope.fullName}"/></span>
+                <span class="badge badge-role"><c:out value="${sessionScope.role}"/></span>
+                <form method="post" action="${ctx}/logout">
+                    <input type="hidden" name="_csrf" value="<c:out value='${sessionScope.csrfToken}'/>">
+                    <button type="submit" class="secondary small">Log out</button>
+                </form>
+            </c:when>
+            <c:otherwise>
+                <a href="${ctx}/login">Log in</a>
+                <a class="btn small" href="${ctx}/register">Register</a>
+            </c:otherwise>
+        </c:choose>
+    </div>
+</header>
