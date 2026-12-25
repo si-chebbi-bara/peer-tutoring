@@ -1,7 +1,7 @@
 package com.bara.peertutoring.repository;
 
 import com.bara.peertutoring.entity.Review;
-import com.bara.peertutoring.service.ValidationException;
+import com.bara.peertutoring.service.ConflictException;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -19,7 +19,7 @@ public class ReviewRepository {
             em.persist(review);
             em.flush();
         } catch (PersistenceException e) {
-            throw new ValidationException("You already reviewed this session.");
+            throw new ConflictException("You already reviewed this session.");
         }
     }
 

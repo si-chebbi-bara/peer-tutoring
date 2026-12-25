@@ -32,6 +32,12 @@ public class AuthFilter implements Filter {
 
         HttpSession session = req.getSession(false);
         Role role = (session == null) ? null : (Role) session.getAttribute("role");
+        if (role == null && path.startsWith("/api/")) {
+            resp.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            resp.setContentType("application/json");
+            resp.getWriter().write("{\"message\":\"Login required.\"}");
+            return;
+        }
         if (role == null) {
             resp.sendRedirect(req.getContextPath() + "/login");
             return;

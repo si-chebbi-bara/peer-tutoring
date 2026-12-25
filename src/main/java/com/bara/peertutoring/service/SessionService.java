@@ -1,5 +1,6 @@
 package com.bara.peertutoring.service;
 
+import com.bara.peertutoring.dto.SessionDto;
 import com.bara.peertutoring.entity.Availability;
 import com.bara.peertutoring.entity.Role;
 import com.bara.peertutoring.entity.Subject;
@@ -37,12 +38,12 @@ public class SessionService {
                                    String dateText, String startText, String endText) {
         User student = userRepository.findById(studentId);
         if (student == null || student.getRole() != Role.STUDENT) {
-            throw new ValidationException("Only students can request a session.");
+            throw new ForbiddenException("Only students can request a session.");
         }
 
         TutorProfile tutor = (tutorProfileId == null) ? null : tutorProfileRepository.findById(tutorProfileId);
         if (tutor == null || !tutor.isApproved()) {
-            throw new ValidationException("Tutor not found.");
+            throw new NotFoundException("Tutor not found.");
         }
 
         Subject subject;
@@ -150,5 +151,15 @@ public class SessionService {
 
         session.setStatus(next);
         sessionRepository.flush();
+    }
+
+    public SessionDto requestForApi(Long studentId, Long tutorProfileId, String subjectIdText,
+                                    String dateText, String startText, String endText) {
+        return SessionDto.from(request(studentId, tutorProfileId, subjectIdText, dateText, startText, endText));
+    }
+
+    public SessionDto changeStatusForApi(Long userId, Long sessionId, String action) {
+        changeStatus(userId, sessionId, action);
+        return SessionDto.from(sessionRepository.findById(sessionId));
     }
 }

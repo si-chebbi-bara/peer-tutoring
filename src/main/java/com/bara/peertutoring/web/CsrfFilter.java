@@ -33,6 +33,18 @@ public class CsrfFilter implements Filter {
             session.setAttribute("csrfToken", token);
         }
 
+        String path = req.getRequestURI().substring(req.getContextPath().length());
+        if (path.startsWith("/api/")) {
+            String type = req.getContentType();
+            boolean writes = !"GET".equals(req.getMethod());
+            if (writes && (type == null || !type.startsWith("application/json"))) {
+                resp.sendError(HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE, "JSON only");
+                return;
+            }
+            chain.doFilter(request, response);
+            return;
+        }
+
         if ("POST".equals(req.getMethod())) {
             String sent = req.getParameter("_csrf");
             if (sent == null || !MessageDigest.isEqual(

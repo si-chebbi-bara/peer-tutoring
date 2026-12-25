@@ -1,5 +1,6 @@
 package com.bara.peertutoring.service;
 
+import com.bara.peertutoring.dto.ReviewDto;
 import com.bara.peertutoring.entity.Review;
 import com.bara.peertutoring.entity.SessionStatus;
 import com.bara.peertutoring.entity.TutoringSession;
@@ -20,18 +21,18 @@ public class ReviewService {
     public TutoringSession sessionToReview(Long studentId, Long sessionId) {
         TutoringSession session = sessionService.assertParticipant(sessionId, studentId);
         if (!session.getStudent().getId().equals(studentId)) {
-            throw new ValidationException("Only the student can review this session.");
+            throw new ForbiddenException("Only the student can review this session.");
         }
         if (session.getStatus() != SessionStatus.COMPLETED) {
             throw new ValidationException("You can only review a completed session.");
         }
         if (reviewRepository.existsForSession(sessionId)) {
-            throw new ValidationException("You already reviewed this session.");
+            throw new ConflictException("You already reviewed this session.");
         }
         return session;
     }
 
-    public void create(Long studentId, Long sessionId, String ratingText, String comment) {
+    public Review create(Long studentId, Long sessionId, String ratingText, String comment) {
         TutoringSession session = sessionToReview(studentId, sessionId);
 
         int rating;
@@ -49,10 +50,16 @@ public class ReviewService {
             throw new ValidationException("Comment is too long (max 1000 characters).");
         }
 
-        reviewRepository.save(new Review(session, rating, text));
+        Review review = new Review(session, rating, text);
+        reviewRepository.save(review);
+        return review;
     }
 
     public List<Long> reviewedSessionIds(Long studentId) {
         return reviewRepository.findReviewedSessionIds(studentId);
+    }
+
+    public ReviewDto createForApi(Long studentId, Long sessionId, String ratingText, String comment) {
+        return ReviewDto.from(create(studentId, sessionId, ratingText, comment));
     }
 }
