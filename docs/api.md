@@ -3,7 +3,7 @@
 Base URL: `http://localhost:8080/peer-tutoring/api`
 All bodies are JSON. Every endpoint needs a login: authentication uses the same login session as the web app (log in at `/login` first; the `JSESSIONID` cookie is sent automatically). Without it you get 401.
 A runnable request collection is in [`docs/api.http`](api.http) (IntelliJ HTTP Client).
-Write requests must use `Content-Type: application/json` (this replaces the form CSRF token: another site cannot send a cross-origin JSON request without CORS permission).
+Write requests with a body (POST, PUT, PATCH) must use `Content-Type: application/json` (this replaces the form CSRF token: another site cannot send a cross-origin JSON request without CORS permission). DELETE has no body; it is safe because an HTML form cannot send DELETE and a cross-site script needs CORS permission.
 
 Errors always look like `{"message": "..."}`. Input errors also list each field:
 ```

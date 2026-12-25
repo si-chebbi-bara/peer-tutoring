@@ -36,8 +36,9 @@ public class CsrfFilter implements Filter {
         String path = req.getRequestURI().substring(req.getContextPath().length());
         if (path.startsWith("/api/")) {
             String type = req.getContentType();
-            boolean writes = !"GET".equals(req.getMethod());
-            if (writes && (type == null || !type.startsWith("application/json"))) {
+            String method = req.getMethod();
+            boolean hasBody = "POST".equals(method) || "PUT".equals(method) || "PATCH".equals(method);
+            if (hasBody && (type == null || !type.startsWith("application/json"))) {
                 resp.setStatus(HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE);
                 resp.setContentType("application/json");
                 resp.getWriter().write("{\"message\":\"Send JSON (Content-Type: application/json).\"}");
