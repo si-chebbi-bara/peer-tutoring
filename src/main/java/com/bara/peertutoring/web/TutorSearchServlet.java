@@ -21,11 +21,23 @@ public class TutorSearchServlet extends HttpServlet {
     @Inject
     private SubjectService subjectService;
 
+    @Inject
+    private SearchMemory searchMemory;
+
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
         String subjectId = req.getParameter("subjectId");
         String day = req.getParameter("day");
+
+        if (subjectId != null) {
+            searchMemory.remember(subjectId, day);
+        } else if (!searchMemory.isEmpty()) {
+            subjectId = searchMemory.getSubjectId();
+            day = searchMemory.getDay();
+        }
+        req.setAttribute("selectedSubjectId", subjectId);
+        req.setAttribute("selectedDay", day);
 
         if (subjectId != null) {
             try {

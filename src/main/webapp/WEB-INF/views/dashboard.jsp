@@ -23,6 +23,14 @@
             <li><a href="${pageContext.request.contextPath}/tutor/availability">Availability</a></li>
             <li><a href="${pageContext.request.contextPath}/tutor/sessions">My sessions</a></li>
         </ul>
+        <c:choose>
+            <c:when test="${ratingCount > 0}">
+                <p>Your rating: <c:out value="${ratingAverage}"/> / 5 (<c:out value="${ratingCount}"/> reviews)</p>
+            </c:when>
+            <c:otherwise>
+                <p>Your rating: no reviews yet</p>
+            </c:otherwise>
+        </c:choose>
     </c:when>
     <c:when test="${sessionScope.role == 'ADMIN'}">
         <p>Tutors waiting: <c:out value="${pendingCount}"/></p>
@@ -35,7 +43,7 @@
 
     <c:set var="hasUpcoming" value="false"/>
     <c:forEach var="s" items="${sessions}">
-        <c:if test="${s.status == 'REQUESTED' or s.status == 'ACCEPTED'}">
+        <c:if test="${(s.status == 'REQUESTED' or s.status == 'ACCEPTED') and s.sessionDate >= today}">
             <c:set var="hasUpcoming" value="true"/>
         </c:if>
     </c:forEach>
@@ -55,7 +63,7 @@
                     <th>Status</th>
                 </tr>
                 <c:forEach var="s" items="${sessions}">
-                    <c:if test="${s.status == 'REQUESTED' or s.status == 'ACCEPTED'}">
+                    <c:if test="${(s.status == 'REQUESTED' or s.status == 'ACCEPTED') and s.sessionDate >= today}">
                         <tr>
                             <td><c:out value="${s.sessionDate}"/></td>
                             <td><c:out value="${s.startTime}"/></td>
