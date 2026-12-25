@@ -1,5 +1,6 @@
 package com.bara.peertutoring.service;
 
+import com.bara.peertutoring.dto.TutorDto;
 import com.bara.peertutoring.entity.Role;
 import com.bara.peertutoring.entity.Subject;
 import com.bara.peertutoring.entity.TutorProfile;
@@ -125,5 +126,17 @@ public class TutorProfileService {
             }
         }
         return tutorProfileRepository.searchApproved(subjectId, day);
+    }
+
+    public List<TutorDto> searchForApi(String subjectIdText, String dayText) {
+        return search(subjectIdText, dayText).stream().map(TutorDto::from).toList();
+    }
+
+    public TutorDto getApprovedForApi(Long profileId) {
+        TutorProfile profile = (profileId == null) ? null : tutorProfileRepository.findApprovedWithSubjects(profileId);
+        if (profile == null) {
+            throw new NotFoundException("Tutor not found.");
+        }
+        return TutorDto.from(profile);
     }
 }

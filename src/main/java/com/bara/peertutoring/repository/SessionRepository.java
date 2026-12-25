@@ -2,7 +2,7 @@ package com.bara.peertutoring.repository;
 
 import com.bara.peertutoring.entity.SessionStatus;
 import com.bara.peertutoring.entity.TutoringSession;
-import com.bara.peertutoring.service.ValidationException;
+import com.bara.peertutoring.service.ConflictException;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -61,7 +61,7 @@ public class SessionRepository {
         try {
             em.flush();
         } catch (OptimisticLockException e) {
-            throw new ValidationException("Someone else just changed this session. Reload and try again.");
+            throw new ConflictException("Someone else just changed this session. Reload and try again.");
         }
     }
 }
