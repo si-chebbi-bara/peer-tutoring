@@ -18,15 +18,24 @@
         <label for="fullName">Full name</label><br>
         <input type="text" id="fullName" name="fullName" required
                value="<c:out value='${fullName}'/>">
+        <c:if test="${not empty fieldErrors.fullName}">
+            <br><span style="color: red;"><c:out value="${fieldErrors.fullName}"/></span>
+        </c:if>
     </p>
     <p>
         <label for="email">Email</label><br>
         <input type="email" id="email" name="email" required
                value="<c:out value='${email}'/>">
+        <c:if test="${not empty fieldErrors.email}">
+            <br><span style="color: red;"><c:out value="${fieldErrors.email}"/></span>
+        </c:if>
     </p>
     <p>
         <label for="password">Password</label><br>
         <input type="password" id="password" name="password" required minlength="8">
+        <c:if test="${not empty fieldErrors.password}">
+            <br><span style="color: red;"><c:out value="${fieldErrors.password}"/></span>
+        </c:if>
     </p>
     <p>
         <label for="role">Role</label><br>
@@ -34,6 +43,9 @@
             <option value="STUDENT">Student</option>
             <option value="TUTOR">Tutor</option>
         </select>
+        <c:if test="${not empty fieldErrors.role}">
+            <br><span style="color: red;"><c:out value="${fieldErrors.role}"/></span>
+        </c:if>
     </p>
     <p>
         <button type="submit">Register</button>
