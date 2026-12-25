@@ -88,7 +88,7 @@ public class SessionService {
         }
 
         if (sessionRepository.countOverlapping(tutor.getId(), date, start, end) > 0) {
-            throw new ValidationException("The tutor is already booked at that time.");
+            throw new ConflictException("The tutor is already booked at that time.");
         }
 
         TutoringSession session = new TutoringSession(student, tutor, subject, date, start, end);

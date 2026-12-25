@@ -38,7 +38,9 @@ public class CsrfFilter implements Filter {
             String type = req.getContentType();
             boolean writes = !"GET".equals(req.getMethod());
             if (writes && (type == null || !type.startsWith("application/json"))) {
-                resp.sendError(HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE, "JSON only");
+                resp.setStatus(HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE);
+                resp.setContentType("application/json");
+                resp.getWriter().write("{\"message\":\"Send JSON (Content-Type: application/json).\"}");
                 return;
             }
             chain.doFilter(request, response);
