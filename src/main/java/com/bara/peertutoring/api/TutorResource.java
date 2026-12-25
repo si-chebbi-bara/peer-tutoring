@@ -19,8 +19,10 @@ public class TutorResource {
     private TutorProfileService tutorProfileService;
 
     @GET
-    public List<TutorDto> search(@QueryParam("subjectId") String subjectId, @QueryParam("day") String day) {
-        return tutorProfileService.searchForApi(subjectId, day);
+    public List<TutorDto> search(@QueryParam("subjectId") String subjectId,
+                                 @QueryParam("subject") String subject,
+                                 @QueryParam("day") String day) {
+        return tutorProfileService.searchForApi(subjectId, subject, day);
     }
 
     @GET

@@ -1,5 +1,6 @@
 package com.bara.peertutoring.service;
 
+import com.bara.peertutoring.dto.AvailabilityDto;
 import com.bara.peertutoring.entity.Availability;
 import com.bara.peertutoring.entity.TutorProfile;
 import com.bara.peertutoring.repository.AvailabilityRepository;
@@ -33,6 +34,10 @@ public class AvailabilityService {
         return slots;
     }
 
+    public List<AvailabilityDto> listForApi(Long userId) {
+        return listForUser(userId).stream().map(AvailabilityDto::from).toList();
+    }
+
     public void addSlot(Long userId, String dayText, String startText, String endText) {
         TutorProfile profile = tutorProfileRepository.findByUserId(userId);
         if (profile == null) {
@@ -64,7 +69,7 @@ public class AvailabilityService {
     public void deleteSlot(Long userId, Long slotId) {
         Availability slot = (slotId == null) ? null : availabilityRepository.findById(slotId);
         if (slot == null || !slot.getTutorProfile().getUser().getId().equals(userId)) {
-            throw new ValidationException("Slot not found.");
+            throw new NotFoundException("Slot not found.");
         }
         availabilityRepository.delete(slot);
     }

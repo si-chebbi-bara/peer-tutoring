@@ -18,7 +18,7 @@
         <select id="subjectId" name="subjectId" required>
             <option value="">-- choose --</option>
             <c:forEach var="s" items="${subjects}">
-                <option value="${s.id}"<c:if test="${param.subjectId == s.id.toString()}"> selected</c:if>><c:out value="${s.name}"/></option>
+                <option value="${s.id}"<c:if test="${selectedSubjectId == s.id.toString()}"> selected</c:if>><c:out value="${s.name}"/></option>
             </c:forEach>
         </select>
     </p>
@@ -27,7 +27,7 @@
         <select id="day" name="day">
             <option value="">Any day</option>
             <c:forEach var="d" items="${days}">
-                <option value="${d}"<c:if test="${param.day == d.toString()}"> selected</c:if>><c:out value="${d}"/></option>
+                <option value="${d}"<c:if test="${selectedDay == d.toString()}"> selected</c:if>><c:out value="${d}"/></option>
             </c:forEach>
         </select>
     </p>

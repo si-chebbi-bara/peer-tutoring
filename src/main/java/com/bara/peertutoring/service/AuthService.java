@@ -5,6 +5,7 @@ import com.bara.peertutoring.entity.User;
 import com.bara.peertutoring.repository.UserRepository;
 import jakarta.ejb.Stateless;
 import jakarta.inject.Inject;
+import java.util.Map;
 import org.mindrot.jbcrypt.BCrypt;
 
 @Stateless
@@ -25,7 +26,7 @@ public class AuthService {
         }
         String cleanEmail = email.trim().toLowerCase();
         if (userRepository.findByEmail(cleanEmail) != null) {
-            throw new ValidationException("This email is already registered.");
+            throw new FieldErrorsException(Map.of("email", "This email is already registered."));
         }
         String hash = BCrypt.hashpw(password, BCrypt.gensalt(12));
         User user = new User(cleanEmail, hash, fullName.trim(), role);

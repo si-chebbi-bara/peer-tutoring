@@ -17,6 +17,13 @@ public class SubjectRepository {
                 .getResultList();
     }
 
+    public List<Subject> findByNamePrefix(String prefix) {
+        return em.createQuery(
+                        "SELECT s FROM Subject s WHERE LOWER(s.name) LIKE :prefix ORDER BY s.name", Subject.class)
+                .setParameter("prefix", prefix.toLowerCase() + "%")
+                .getResultList();
+    }
+
     public Subject findById(Long id) {
         return em.find(Subject.class, id);
     }

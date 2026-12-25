@@ -1,0 +1,173 @@
+### Peer Tutoring API: request collection (IntelliJ HTTP Client)
+### Open this file in IntelliJ and click the green arrow next to each request, top to bottom.
+### Before: the app runs on WildFly, and the test users exist
+### (register them on /register: t@test.com / Tutor123! as TUTOR with a profile, a MONDAY slot and admin approval,
+###  a@test.com / Student123! and b@test.com / Student123! as STUDENT).
+### Cookies (JSESSIONID) are kept between requests automatically.
+
+@base = http://localhost:8080/peer-tutoring
+@monday = 2027-01-11
+
+### 0. Not logged in -> 401
+GET {{base}}/api/tutors?subjectId=4
+
+### 1. Get a CSRF token from the login page (needed for the login form only)
+GET {{base}}/login
+
+> {%
+    const m = response.body.match(/name="_csrf"\s+value="([^"]+)"/);
+    client.global.set("csrf", m ? m[1] : "");
+%}
+
+### 2. Log in as student A
+POST {{base}}/login
+Content-Type: application/x-www-form-urlencoded
+
+email=a@test.com&password=Student123!&_csrf={{csrf}}
+
+### 3. Search by subject id -> 200
+GET {{base}}/api/tutors?subjectId=4&day=MONDAY
+
+### 4. Search by subject name (spec style) -> 200
+GET {{base}}/api/tutors?subject=eng
+
+### 5. One tutor -> 200
+GET {{base}}/api/tutors/1
+
+### 6. Unknown tutor -> 404
+GET {{base}}/api/tutors/999
+
+### 7. Request a session -> 201
+POST {{base}}/api/sessions
+Content-Type: application/json
+
+{"tutorId": 1, "subjectId": 4, "date": "{{monday}}", "start": "10:00", "end": "11:00"}
+
+> {% client.global.set("sessionId", response.body.id); %}
+
+### 8. Same slot again -> 409
+POST {{base}}/api/sessions
+Content-Type: application/json
+
+{"tutorId": 1, "subjectId": 4, "date": "{{monday}}", "start": "10:30", "end": "11:30"}
+
+### 9. Missing fields -> 400 with field errors
+POST {{base}}/api/sessions
+Content-Type: application/json
+
+{"tutorId": 1}
+
+### 10. Not JSON -> 415
+POST {{base}}/api/sessions
+Content-Type: application/x-www-form-urlencoded
+
+tutorId=1
+
+### 11. Review before COMPLETED -> 400
+POST {{base}}/api/sessions/{{sessionId}}/review
+Content-Type: application/json
+
+{"rating": 5, "comment": "Great"}
+
+### 12. Log in as the tutor
+GET {{base}}/login
+
+> {%
+    const m = response.body.match(/name="_csrf"\s+value="([^"]+)"/);
+    client.global.set("csrf", m ? m[1] : "");
+%}
+
+###
+POST {{base}}/login
+Content-Type: application/x-www-form-urlencoded
+
+email=t@test.com&password=Tutor123!&_csrf={{csrf}}
+
+### 13. Accept -> 200
+PATCH {{base}}/api/sessions/{{sessionId}}/status
+Content-Type: application/json
+
+{"action": "accept"}
+
+### 14. Complete -> 200
+PATCH {{base}}/api/sessions/{{sessionId}}/status
+Content-Type: application/json
+
+{"action": "complete"}
+
+### 15. Tutor's own slots -> 200
+GET {{base}}/api/availability
+
+> {% client.global.set("slotId", response.body[0].id); %}
+
+### 16. Log in as student B (not a participant)
+GET {{base}}/login
+
+> {%
+    const m = response.body.match(/name="_csrf"\s+value="([^"]+)"/);
+    client.global.set("csrf", m ? m[1] : "");
+%}
+
+###
+POST {{base}}/login
+Content-Type: application/x-www-form-urlencoded
+
+email=b@test.com&password=Student123!&_csrf={{csrf}}
+
+### 17. B cancels A's session -> 404 (ownership)
+PATCH {{base}}/api/sessions/{{sessionId}}/status
+Content-Type: application/json
+
+{"action": "cancel"}
+
+### 18. B deletes the tutor's slot -> 404 (ownership)
+DELETE {{base}}/api/availability/{{slotId}}
+
+### 19. Log in as student A again
+GET {{base}}/login
+
+> {%
+    const m = response.body.match(/name="_csrf"\s+value="([^"]+)"/);
+    client.global.set("csrf", m ? m[1] : "");
+%}
+
+###
+POST {{base}}/login
+Content-Type: application/x-www-form-urlencoded
+
+email=a@test.com&password=Student123!&_csrf={{csrf}}
+
+### 20. Review -> 201
+POST {{base}}/api/sessions/{{sessionId}}/review
+Content-Type: application/json
+
+{"rating": 5, "comment": "Great"}
+
+### 21. Review again -> 409
+POST {{base}}/api/sessions/{{sessionId}}/review
+Content-Type: application/json
+
+{"rating": 4, "comment": "Again"}
+
+### 22. Bad rating -> 400 with field errors
+POST {{base}}/api/sessions/{{sessionId}}/review
+Content-Type: application/json
+
+{"rating": 9}
+
+### 23. Log in as the tutor and delete the slot -> 204
+GET {{base}}/login
+
+> {%
+    const m = response.body.match(/name="_csrf"\s+value="([^"]+)"/);
+    client.global.set("csrf", m ? m[1] : "");
+%}
+
+###
+POST {{base}}/login
+Content-Type: application/x-www-form-urlencoded
+
+email=t@test.com&password=Tutor123!&_csrf={{csrf}}
+
+###
+DELETE {{base}}/api/availability/{{slotId}}

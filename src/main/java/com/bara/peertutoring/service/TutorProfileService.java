@@ -128,7 +128,15 @@ public class TutorProfileService {
         return tutorProfileRepository.searchApproved(subjectId, day);
     }
 
-    public List<TutorDto> searchForApi(String subjectIdText, String dayText) {
+    public List<TutorDto> searchForApi(String subjectIdText, String subjectName, String dayText) {
+        boolean noId = subjectIdText == null || subjectIdText.isBlank();
+        if (noId && subjectName != null && !subjectName.isBlank()) {
+            List<Subject> matches = subjectRepository.findByNamePrefix(subjectName.trim());
+            if (matches.isEmpty()) {
+                throw new ValidationException("Unknown subject.");
+            }
+            subjectIdText = String.valueOf(matches.get(0).getId());
+        }
         return search(subjectIdText, dayText).stream().map(TutorDto::from).toList();
     }
 

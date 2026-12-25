@@ -36,4 +36,18 @@ public class ReviewRepository {
                 .setParameter("studentId", studentId)
                 .getResultList();
     }
+
+    public long countForTutorUser(Long userId) {
+        return em.createQuery(
+                        "SELECT COUNT(r) FROM Review r WHERE r.session.tutor.user.id = :userId", Long.class)
+                .setParameter("userId", userId)
+                .getSingleResult();
+    }
+
+    public Double averageForTutorUser(Long userId) {
+        return em.createQuery(
+                        "SELECT AVG(r.rating) FROM Review r WHERE r.session.tutor.user.id = :userId", Double.class)
+                .setParameter("userId", userId)
+                .getSingleResult();
+    }
 }
