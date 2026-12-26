@@ -3,6 +3,7 @@ package com.bara.peertutoring.repository;
 import com.bara.peertutoring.entity.TutorProfile;
 import jakarta.ejb.Stateless;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import jakarta.persistence.PersistenceContext;
 import java.util.List;
 import java.time.DayOfWeek;
@@ -37,6 +38,14 @@ public class TutorProfileRepository {
 
     public TutorProfile findById(Long id) {
         return em.find(TutorProfile.class, id);
+    }
+
+    /**
+     * Locks the tutor's row (SELECT ... FOR UPDATE) until the transaction ends.
+     * A second booking for the same tutor waits here until the first one commits.
+     */
+    public void lockForBooking(TutorProfile tutor) {
+        em.lock(tutor, LockModeType.PESSIMISTIC_WRITE);
     }
     public List<TutorProfile> searchApproved(Long subjectId, DayOfWeek day) {
         String jpql = "SELECT DISTINCT t FROM TutorProfile t JOIN FETCH t.user JOIN t.subjects s "

@@ -87,6 +87,8 @@ public class SessionService {
                     + " from " + start + " to " + end + ".");
         }
 
+        // One booking at a time per tutor: without the lock, two requests could both count 0 and both save.
+        tutorProfileRepository.lockForBooking(tutor);
         if (sessionRepository.countOverlapping(tutor.getId(), date, start, end) > 0) {
             throw new ConflictException("The tutor is already booked at that time.");
         }
