@@ -6,6 +6,30 @@ This note explains **how the system is built and why**. Details are in the linke
 
 ---
 
+## 0. The problem, user stories and risks
+
+**Problem.** Students advertise tutoring in WhatsApp groups, and it is hard to know who is reliable. The app gives them one place to find an approved tutor, book a session and leave an honest review.
+
+**User stories**
+1. As a student, I search tutors by subject and day, so I find someone who is free when I am.
+2. As a student, I request a session inside a tutor's weekly slot and see its status.
+3. As a student, I cancel a session I no longer need.
+4. As a student, I review a session after it is completed, so others know what to expect.
+5. As a tutor, I publish my subjects, hourly rate and weekly availability.
+6. As a tutor, I accept, decline and complete the requests sent to me.
+7. As an admin, I approve tutor profiles before students can see them.
+8. As a participant, I am sure nobody else can see or change my sessions.
+
+**Hard part:** ownership and visibility (story 8). See sections 5 and 7.
+
+**Two biggest risks**
+| Risk | Answer |
+|---|---|
+| One forgotten path lets a stranger read or change a session (IDOR) | one method, `assertParticipant`, used by every web and REST path, and tested with three users |
+| Two people act at the same moment (double booking, accept against cancel) | tutor row lock for bookings, `@Version` for status changes, both tested |
+
+---
+
 ## 1. Actors and what they can do
 
 | Role | Can do |
@@ -77,15 +101,15 @@ erDiagram
     USERS {
         bigint id PK
         varchar email UK
-        varchar password_hash "BCrypt"
-        varchar full_name
+        varchar passwordHash "BCrypt"
+        varchar fullName
         varchar role "STUDENT | TUTOR | ADMIN"
     }
     TUTOR_PROFILE {
         bigint id PK
         bigint user_id FK,UK
         varchar bio
-        decimal hourly_rate
+        decimal hourlyRate
         boolean approved
     }
     SUBJECT {
@@ -95,18 +119,18 @@ erDiagram
     AVAILABILITY {
         bigint id PK
         bigint tutor_profile_id FK
-        varchar day_of_week
-        time start_time
-        time end_time
+        varchar dayOfWeek
+        time startTime
+        time endTime
     }
     TUTORING_SESSION {
         bigint id PK
         bigint student_id FK
         bigint tutor_profile_id FK
         bigint subject_id FK
-        date session_date
-        time start_time
-        time end_time
+        date sessionDate
+        time startTime
+        time endTime
         varchar status
         bigint version "optimistic lock"
     }
@@ -167,6 +191,7 @@ sequenceDiagram
     SR->>IC: check(SessionRequest)  (else 400 + field errors)
     SR->>SS: request(userId from HTTP session, tutorId, subject, date, times)
     SS->>SS: student? tutor approved? teaches subject? future date? start before end? inside a slot?
+    SS->>REP: lockForBooking(tutor)  (SELECT ... FOR UPDATE)
     SS->>REP: countOverlapping(tutor, date, start, end)
     REP->>DB: SELECT COUNT ... WHERE status IN (REQUESTED, ACCEPTED) AND overlap
     alt clash
@@ -190,10 +215,11 @@ If not, the result is **404 "Session not found."**, the same answer as for an id
 | Container-managed JTA transactions | every `@Stateless` service method (default `REQUIRED`) | one business operation = one transaction; an exception rolls it all back |
 | `@Transactional(REQUIRED)` on a CDI bean | `RatingService` | shows the CDI way of getting the same behaviour without an EJB |
 | Optimistic locking (`@Version`) | `TutoringSession` | if the tutor accepts while the student cancels, the second write fails → 409 "Someone else just changed this session." No database locks are held while users think. |
-| Overlap check + 409 | `SessionService.request` | two bookings can't take the same tutor time |
+| Tutor row lock (`PESSIMISTIC_WRITE`), then overlap check → 409 | `SessionService.request` → `TutorProfileRepository.lockForBooking` | two bookings can't take the same tutor time. Without the lock, two simultaneous requests could both count 0 clashes and both save. |
 | `UNIQUE(session_id)` | `review` table | the database is the last line of defence against double reviews |
 
-Optimistic and not pessimistic locking, because conflicts are rare and web users hold data for seconds or minutes. Row locks for that long would block other users.
+**Status changes use optimistic locking**, because conflicts are rare and web users hold data for seconds or minutes. Row locks for that long would block other users.
+**Booking uses a short pessimistic lock**, because the clash is with a row that doesn't exist yet, so there is nothing to put a version on. The lock lasts only for one short transaction.
 
 ---
 
@@ -249,10 +275,10 @@ flowchart LR
 
 ## 10. Testing
 
-`mvn test` runs 50 automated tests (no server needed):
+`mvn test` runs 53 automated tests (no server needed):
 - **unit tests** (JUnit 5 + Mockito) for the services, including ownership, the status flow and the booking rules
-- an **integration test** with real Hibernate on H2, covering the queries, the unique review and the `@Version` conflict
-- a **REST mapper test** for the 400/403/404/409 JSON answers
+- an **integration test** with real Hibernate on H2, covering the queries, the unique review, the `@Version` conflict and two simultaneous bookings
+- **REST mapper tests** for the 400/403/404/409 JSON answers and for malformed JSON
 
 The live checks are a 3-user ownership test (`docs/ownership-checklist.md`) and `docs/api.http`.
 

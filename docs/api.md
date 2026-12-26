@@ -10,12 +10,14 @@ Errors always look like `{"message": "..."}`. Input errors also list each field:
 400 {"message":"Please fix the fields below.","errors":{"rating":"Rating must be from 1 to 5."}}
 ```
 
+A URL that matches no endpoint (for example a non-numeric id) gives a 404 with an empty body.
+
 | Code | When |
 |---|---|
 | 200 | OK (read or status change) |
 | 201 | Created (session request, review) |
 | 204 | No content (availability slot deleted) |
-| 400 | Invalid input (bad date, rating outside 1–5, invalid transition, missing body) |
+| 400 | Invalid input (bad date, rating outside 1–5, invalid transition, missing body, malformed JSON) |
 | 401 | Not logged in |
 | 403 | Logged in but wrong role (tutor requests a session, tutor reviews) |
 | 404 | Tutor, session or slot not found, **or it is not yours** (not a participant / not your slot) |
@@ -30,7 +32,7 @@ GET /api/tutors?subjectId=4&day=MONDAY
 GET /api/tutors?subject=eng
 200 [{"id":1,"name":"Tutor T","bio":"Test","hourlyRate":20.00,"subjects":["English"]}]
 ```
-400 if subjectId is missing or unknown.
+400 if both subject parameters are missing, or the subject is unknown.
 
 ## 2. GET /api/tutors/{id}
 ```
