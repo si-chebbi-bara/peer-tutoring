@@ -26,6 +26,9 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -217,5 +220,40 @@ class RepositoryIntegrationTest {
         TutoringSession saved = em.find(TutoringSession.class, id);
         assertNotNull(saved);
         assertEquals(SessionStatus.ACCEPTED, saved.getStatus());
+    }
+
+    @Test
+    void secondBookingWaitsForTheFirstAndThenSeesIt() throws Exception {
+        LocalTime ten = LocalTime.of(10, 0);
+        LocalTime eleven = LocalTime.of(11, 0);
+
+        // First booking: lock, check, save, but no commit yet
+        em.getTransaction().begin();
+        tutors.lockForBooking(tutor);
+        assertEquals(0, sessions.countOverlapping(tutor.getId(), monday, ten, eleven));
+        sessions.save(new TutoringSession(studentA, tutor, math, monday, ten, eleven));
+        em.flush();
+
+        // Second booking at the same moment, in its own transaction
+        CompletableFuture<Long> second = CompletableFuture.supplyAsync(() -> {
+            EntityManager em2 = emf.createEntityManager();
+            try {
+                TutorProfileRepository tutors2 = new TutorProfileRepository();
+                SessionRepository sessions2 = new SessionRepository();
+                TestData.setField(tutors2, "em", em2);
+                TestData.setField(sessions2, "em", em2);
+                em2.getTransaction().begin();
+                tutors2.lockForBooking(tutors2.findById(tutor.getId()));   // waits for the first commit
+                long clashes = sessions2.countOverlapping(tutor.getId(), monday, ten, eleven);
+                em2.getTransaction().rollback();
+                return clashes;
+            } finally {
+                em2.close();
+            }
+        });
+        assertThrows(TimeoutException.class, () -> second.get(500, TimeUnit.MILLISECONDS));
+
+        em.getTransaction().commit();
+        assertEquals(1, second.get(5, TimeUnit.SECONDS));   // the clash is visible: SessionService answers 409
     }
 }

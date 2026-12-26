@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -29,6 +30,7 @@ import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -157,6 +159,16 @@ class SessionServiceTest {
         TutoringSession s = service.request(1L, 20L, "10", nextMonday().toString(), "10:00", "11:00");
         assertEquals(SessionStatus.REQUESTED, s.getStatus());
         verify(sessionRepository).save(s);
+    }
+
+    @Test
+    void tutorIsLockedBeforeTheOverlapCheck() {
+        bookingMocks();
+        service.request(1L, 20L, "10", nextMonday().toString(), "10:00", "11:00");
+        InOrder order = inOrder(tutorProfileRepository, sessionRepository);
+        order.verify(tutorProfileRepository).lockForBooking(tutor);
+        order.verify(sessionRepository).countOverlapping(anyLong(), any(), any(), any());
+        order.verify(sessionRepository).save(any());
     }
 
     @Test
