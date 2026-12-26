@@ -190,10 +190,10 @@ If not, the result is **404 "Session not found."**, the same answer as for an id
 | Container-managed JTA transactions | every `@Stateless` service method (default `REQUIRED`) | one business operation = one transaction; an exception rolls it all back |
 | `@Transactional(REQUIRED)` on a CDI bean | `RatingService` | shows the CDI way of getting the same behaviour without an EJB |
 | Optimistic locking (`@Version`) | `TutoringSession` | if the tutor accepts while the student cancels, the second write fails → 409 "Someone else just changed this session." No database locks are held while users think. |
-| Overlap check + 409 | `SessionService.request` | two bookings can't take the same tutor time |
+| Tutor row lock + overlap check + 409 | `SessionService.request` → `TutorProfileRepository.findByIdForBooking` (`PESSIMISTIC_WRITE`) | two bookings can't take the same tutor time. Without the lock, two requests at the same moment could both see "free" and both save. The lock makes them wait in line, and the test with two threads proves it. |
 | `UNIQUE(session_id)` | `review` table | the database is the last line of defence against double reviews |
 
-Optimistic and not pessimistic locking, because conflicts are rare and web users hold data for seconds or minutes. Row locks for that long would block other users.
+For **status changes**, optimistic and not pessimistic locking, because conflicts are rare and web users hold data for seconds or minutes. Row locks for that long would block other users. For **booking**, the lock is held only for the milliseconds of one transaction, and there is no existing row to put a version on (the clash is with a row that doesn't exist yet), so a short pessimistic lock on the tutor is the right tool.
 
 ---
 

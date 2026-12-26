@@ -44,7 +44,7 @@ Test classes are in `src/test/java` (run `mvn test`). "Live" means checked by ha
 
 | Threat | Protection | Tested |
 |---|---|---|
-| Two bookings for the same tutor and time | `countOverlapping` before saving (only REQUESTED/ACCEPTED count) → 409 | `SessionServiceTest.clashWithAnotherBookingIsAConflict`, `RepositoryIntegrationTest.overlapQuery...` |
+| Two bookings for the same tutor and time, even at the same moment | the tutor row is locked (`PESSIMISTIC_WRITE`, `SELECT ... FOR UPDATE`) for the booking transaction, then `countOverlapping` (only REQUESTED/ACCEPTED count) → 409 | `SessionServiceTest.clashWithAnotherBookingIsAConflict`, `RepositoryIntegrationTest.overlapQuery...`, `RepositoryIntegrationTest.twoStudentsBookingTheSameTimeAtOnce...` (two threads) |
 | Tutor accepts while the student cancels at the same moment | `@Version` on `TutoringSession` (optimistic locking). The second write fails → 409 "Someone else just changed this session." | `RepositoryIntegrationTest.versionStopsTwoPeopleChangingTheSameSessionAtOnce`, live parallel test |
 | Two reviews for one session | Service check + `UNIQUE(session_id)` in the database → 409 | `ReviewServiceTest.secondReviewIsAConflict`, `RepositoryIntegrationTest.secondReview...` |
 

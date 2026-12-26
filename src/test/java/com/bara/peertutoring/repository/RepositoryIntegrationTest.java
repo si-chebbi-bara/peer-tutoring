@@ -26,6 +26,11 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -217,5 +222,63 @@ class RepositoryIntegrationTest {
         TutoringSession saved = em.find(TutoringSession.class, id);
         assertNotNull(saved);
         assertEquals(SessionStatus.ACCEPTED, saved.getStatus());
+    }
+
+    @Test
+    void twoStudentsBookingTheSameTimeAtOnceOnlyOneSeesItFree() throws Exception {
+        Long tutorId = tutor.getId();
+        Long studentAId = studentA.getId();
+        Long studentBId = studentB.getId();
+        Long subjectId = math.getId();
+        CountDownLatch firstHasLock = new CountDownLatch(1);
+
+        // Each "request" does what SessionService.request does: lock tutor, count clashes, save if free.
+        // Returns the clash count it saw.
+        java.util.function.BiFunction<Long, Boolean, Long> book = (studentId, first) -> {
+            EntityManager tx = emf.createEntityManager();
+            try {
+                TutorProfileRepository lockingRepo = new TutorProfileRepository();
+                SessionRepository sessionRepo = new SessionRepository();
+                TestData.setField(lockingRepo, "em", tx);
+                TestData.setField(sessionRepo, "em", tx);
+
+                tx.getTransaction().begin();
+                TutorProfile locked = lockingRepo.findByIdForBooking(tutorId);   // SELECT ... FOR UPDATE
+                if (first) {
+                    firstHasLock.countDown();
+                    sleep(500);                       // hold the lock while the second request arrives
+                }
+                long clashes = sessionRepo.countOverlapping(tutorId, monday, LocalTime.of(10, 0), LocalTime.of(11, 0));
+                if (clashes == 0) {
+                    sessionRepo.save(new TutoringSession(tx.find(User.class, studentId), locked,
+                            tx.find(Subject.class, subjectId), monday, LocalTime.of(10, 0), LocalTime.of(11, 0)));
+                }
+                tx.getTransaction().commit();
+                return clashes;
+            } finally {
+                tx.close();
+            }
+        };
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<Long> first = pool.submit(() -> book.apply(studentAId, true));
+            assertTrue(firstHasLock.await(5, TimeUnit.SECONDS));
+            Future<Long> second = pool.submit(() -> book.apply(studentBId, false));   // waits for the lock
+
+            assertEquals(0L, first.get(10, TimeUnit.SECONDS));    // A saw the time free and booked it
+            assertEquals(1L, second.get(10, TimeUnit.SECONDS));   // B waited, then saw A's booking -> 409
+        } finally {
+            pool.shutdownNow();
+        }
+        assertEquals(1, sessions.countOverlapping(tutorId, monday, LocalTime.of(10, 0), LocalTime.of(11, 0)));
+    }
+
+    private static void sleep(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 }

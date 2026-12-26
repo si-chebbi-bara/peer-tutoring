@@ -7,6 +7,7 @@ import jakarta.persistence.PersistenceContext;
 import java.util.List;
 import java.time.DayOfWeek;
 import jakarta.persistence.TypedQuery;
+import jakarta.persistence.LockModeType;
 
 @Stateless
 public class TutorProfileRepository {
@@ -38,6 +39,15 @@ public class TutorProfileRepository {
     public TutorProfile findById(Long id) {
         return em.find(TutorProfile.class, id);
     }
+    /**
+     * Loads the tutor and locks the row until the transaction ends (SELECT ... FOR UPDATE).
+     * Two students booking the same tutor at the same moment now run one after the other,
+     * so the overlap check in SessionService can't be passed by both.
+     */
+    public TutorProfile findByIdForBooking(Long id) {
+        return em.find(TutorProfile.class, id, LockModeType.PESSIMISTIC_WRITE);
+    }
+
     public List<TutorProfile> searchApproved(Long subjectId, DayOfWeek day) {
         String jpql = "SELECT DISTINCT t FROM TutorProfile t JOIN FETCH t.user JOIN t.subjects s "
                 + "WHERE t.approved = true AND s.id = :subjectId";

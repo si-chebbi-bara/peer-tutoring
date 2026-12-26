@@ -146,7 +146,7 @@ class SessionServiceTest {
 
     private void bookingMocks() {
         when(userRepository.findById(1L)).thenReturn(studentA);
-        when(tutorProfileRepository.findById(20L)).thenReturn(tutor);
+        when(tutorProfileRepository.findByIdForBooking(20L)).thenReturn(tutor);
         when(subjectRepository.findById(10L)).thenReturn(math);
     }
 
@@ -201,7 +201,7 @@ class SessionServiceTest {
     void unapprovedTutorIsNotFound() {
         tutor.setApproved(false);
         when(userRepository.findById(1L)).thenReturn(studentA);
-        when(tutorProfileRepository.findById(20L)).thenReturn(tutor);
+        when(tutorProfileRepository.findByIdForBooking(20L)).thenReturn(tutor);
         assertThrows(NotFoundException.class,
                 () -> service.request(1L, 20L, "10", nextMonday().toString(), "10:00", "11:00"));
     }

@@ -41,7 +41,9 @@ public class SessionService {
             throw new ForbiddenException("Only students can request a session.");
         }
 
-        TutorProfile tutor = (tutorProfileId == null) ? null : tutorProfileRepository.findById(tutorProfileId);
+        // Lock the tutor row for this transaction: concurrent bookings of the same tutor wait here,
+        // so "check for a clash, then save" can't be passed by two requests at once.
+        TutorProfile tutor = (tutorProfileId == null) ? null : tutorProfileRepository.findByIdForBooking(tutorProfileId);
         if (tutor == null || !tutor.isApproved()) {
             throw new NotFoundException("Tutor not found.");
         }
