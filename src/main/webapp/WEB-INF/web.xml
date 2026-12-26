@@ -4,6 +4,16 @@
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
          version="6.1">
 
+    <!-- Security (Step D): session cookie hardening. -->
+    <session-config>
+        <session-timeout>30</session-timeout>             <!-- minutes of inactivity before logout -->
+        <cookie-config>
+            <http-only>true</http-only>                   <!-- JavaScript can't read JSESSIONID (limits XSS damage) -->
+            <!-- In production behind HTTPS also add: <secure>true</secure> -->
+        </cookie-config>
+        <tracking-mode>COOKIE</tracking-mode>             <!-- never put ;jsessionid=... in URLs -->
+    </session-config>
+
     <error-page>
         <error-code>403</error-code>
         <location>/WEB-INF/views/error.jsp</location>
