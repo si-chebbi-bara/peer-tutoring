@@ -38,13 +38,14 @@ Test classes are in `src/test/java` (run `mvn test`). "Live" means checked by ha
 ## 5. Input validation
 
 - Bean Validation annotations on the DTOs (`RegisterForm`, `SessionRequest`, `ReviewRequest`, `StatusRequest`) are checked by `InputChecker`, which returns a 400 with a field → message map. The services re-check the business rules (dates in the future, start before end, inside the tutor's slot, rating 1–5, comment ≤ 1000).
-- Tested: `InputCheckerTest`, `SessionServiceTest` (booking rules), `ReviewServiceTest`, `ValidationExceptionMapperTest` (400/403/404/409 as JSON).
+- Malformed JSON, or a wrong type such as `"tutorId": "abc"`, gets a 400 from `InvalidJsonMapper` without the parser's internal message.
+- Tested: `InvalidJsonMapperTest`, `InputCheckerTest`, `SessionServiceTest` (booking rules), `ReviewServiceTest`, `ValidationExceptionMapperTest` (400/403/404/409 as JSON).
 
 ## 6. Data integrity and concurrency
 
 | Threat | Protection | Tested |
 |---|---|---|
-| Two bookings for the same tutor and time | `countOverlapping` before saving (only REQUESTED/ACCEPTED count) → 409 | `SessionServiceTest.clashWithAnotherBookingIsAConflict`, `RepositoryIntegrationTest.overlapQuery...` |
+| Two bookings for the same tutor and time, even at the same moment | `lockForBooking` locks the tutor's row (`SELECT ... FOR UPDATE`), then `countOverlapping` runs (only REQUESTED/ACCEPTED count) → 409 | `SessionServiceTest.tutorIsLockedBeforeTheOverlapCheck`, `RepositoryIntegrationTest.secondBookingWaitsForTheFirstAndThenSeesIt`, live: 8 simultaneous requests × 20 rounds, always one booking |
 | Tutor accepts while the student cancels at the same moment | `@Version` on `TutoringSession` (optimistic locking). The second write fails → 409 "Someone else just changed this session." | `RepositoryIntegrationTest.versionStopsTwoPeopleChangingTheSameSessionAtOnce`, live parallel test |
 | Two reviews for one session | Service check + `UNIQUE(session_id)` in the database → 409 | `ReviewServiceTest.secondReviewIsAConflict`, `RepositoryIntegrationTest.secondReview...` |
 

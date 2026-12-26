@@ -74,8 +74,8 @@ Untick the **prod** profile, build again, delete the WAR from `standalone/deploy
 ## Backup and restore (PRODUCTION_CHECKLIST)
 
 ```
-pg_dump -U peertutor -d peertutor -F c -f peertutor.backup
-pg_restore -U peertutor -d peertutor --clean peertutor.backup
+pg_dump -h localhost -U peertutor -d peertutor -F c -f peertutor.backup
+pg_restore -h localhost -U peertutor -d peertutor --clean --if-exists --no-owner peertutor.backup
 ```
 
 ## If something goes wrong
